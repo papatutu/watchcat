@@ -16,7 +16,7 @@ go build -o watchcat
 
 ### Flags:
 
-- `-url`: The endpoint to check. Supports `http://`, `https://`, or `tcp://`.
+- `-url`: The endpoint to check. Supports `http://`, `https://`, `tcp://`, or `icmp://`.
 - `-exec`: The command to execute when the check fails (e.g., restart service).
 - `-interval`: The duration to wait between checks. Valid time units are "s" (seconds), "m" (minutes), "h" (hours). Example: `30s`, `5m`. (default `10s`).
 - `-timeout`: The maximum duration to wait for a connection before considering it a failure. (default `5s`).
@@ -34,4 +34,10 @@ Check a TCP port and restart a VPN if it fails:
 
 ```bash
 ./watchcat -url tcp://10.10.13.1:51820 -exec "wg-quick down wgclient && wg-quick up wgclient"
+```
+
+Check connectivity using ICMP (Ping):
+
+```bash
+./watchcat -url icmp://8.8.8.8 -exec "echo 'Internet is down!'"
 ```

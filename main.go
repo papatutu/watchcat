@@ -11,6 +11,8 @@ import (
 	"runtime"
 	"strings"
 	"time"
+
+	probing "github.com/prometheus-community/pro-bing"
 )
 
 func main() {
@@ -86,6 +88,28 @@ func checkConnection(endpoint string, timeout time.Duration) error {
 			return err
 		}
 		conn.Close()
+		return nil
+	} else if strings.HasPrefix(endpoint, "icmp://") {
+		host := strings.TrimPrefix(endpoint, "icmp://")
+		pinger, err := probing.NewPinger(host)
+		if err != nil {
+			return err
+		}
+		pinger.Count = 1
+		pinger.Timeout = timeout
+
+		// Windows requires privileged mode for ICMP
+		if runtime.GOOS == "windows" {
+			pinger.SetPrivileged(true)
+		}
+
+		err = pinger.Run() // Blocks until finished.
+		if err != nil {
+			return err
+		}
+		if pinger.Statistics().PacketsRecv == 0 {
+			return fmt.Errorf("icmp ping failed: 0 packets received")
+		}
 		return nil
 	}
 
