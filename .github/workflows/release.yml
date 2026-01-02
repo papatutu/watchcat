@@ -1,0 +1,44 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    name: Build and Release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.25'
+
+      - name: Build Binaries
+        run: |
+          mkdir -p dist
+          GOOS=linux GOARCH=amd64 go build -o dist/watchcat-linux-amd64
+          GOOS=windows GOARCH=amd64 go build -o dist/watchcat-windows-amd64.exe
+          GOOS=darwin GOARCH=amd64 go build -o dist/watchcat-darwin-amd64
+          GOOS=darwin GOARCH=arm64 go build -o dist/watchcat-darwin-arm64
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v1
+        with:
+          tag_name: latest
+          name: Latest Build
+          draft: false
+          prerelease: false
+          files: |
+            dist/watchcat-linux-amd64
+            dist/watchcat-windows-amd64.exe
+            dist/watchcat-darwin-amd64
+            dist/watchcat-darwin-arm64
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
